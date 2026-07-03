@@ -1,0 +1,196 @@
+if not game:IsLoaded() then game.Loaded:Wait() end
+
+print("[Optimizer] Запуск оптимизации...")
+
+local Workspace = game:GetService("Workspace")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local Settings = {
+    LowTextures = true,
+    DisableShadows = true,
+    DisableEffects = true,
+    DisableParticles = true,
+    DisableDecals = true,
+    LowRenderDistance = 100,
+    FPSLimit = 30,
+    DisableWater = true,
+    DisableSky = true,
+    DisableAtmosphere = true,
+    DisableBloom = true,
+    DisableDepthOfField = true,
+    DisableMotionBlur = true,
+    DisableSunRays = true,
+    DisableColorCorrection = true,
+    DisableDistortion = true,
+    DisableRimTransparency = true,
+}
+
+function ApplyTextures()
+    pcall(function()
+        for _, obj in pairs(Workspace:GetDescendants()) do
+            if obj:IsA("BasePart") then
+                obj.Material = Enum.Material.SmoothPlastic
+                if obj:IsA("Texture") then
+                    obj:Destroy()
+                end
+            end
+        end
+    end)
+end
+
+function ApplyShadows()
+    pcall(function()
+        Lighting.GlobalShadows = false
+        for _, obj in pairs(Workspace:GetDescendants()) do
+            if obj:IsA("BasePart") then
+                obj.CastShadow = false
+            end
+        end
+    end)
+end
+
+function ApplyParticles()
+    pcall(function()
+        for _, obj in pairs(Workspace:GetDescendants()) do
+            if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Fire") or obj:IsA("Smoke") then
+                obj.Enabled = false
+                obj:Destroy()
+            end
+            if obj:IsA("Attachment") and obj.Parent and obj.Parent:IsA("BasePart") then
+                for _, child in pairs(obj:GetChildren()) do
+                    if child:IsA("ParticleEmitter") or child:IsA("Trail") then
+                        child:Destroy()
+                    end
+                end
+            end
+        end
+    end)
+end
+
+function ApplyDecals()
+    pcall(function()
+        for _, obj in pairs(Workspace:GetDescendants()) do
+            if obj:IsA("Decal") then
+                obj:Destroy()
+            end
+        end
+    end)
+end
+
+function ApplyWater()
+    pcall(function()
+        for _, obj in pairs(Workspace:GetDescendants()) do
+            if obj:IsA("Terrain") then
+                obj.WaterColor = Color3.fromRGB(0, 0, 0)
+                obj.WaterReflectance = 0
+                obj.WaterTransparency = 1
+                obj.WaterWaveSize = 0
+                obj.WaterWaveSpeed = 0
+            end
+        end
+    end)
+end
+
+function ApplyEffects()
+    pcall(function()
+        local pp = game:GetService("PostProcessing")
+        pp.Bloom.Enabled = false
+        pp.Bloom.Intensity = 0
+        pp.DepthOfField.Enabled = false
+        pp.MotionBlur.Enabled = false
+        pp.SunRays.Enabled = false
+        pp.ColorCorrection.Enabled = false
+        pp.Distortion.Enabled = false
+        pp.RimTransparency.Enabled = false
+    end)
+end
+
+function ApplyRenderDistance()
+    pcall(function()
+        Lighting.MaxLights = 0
+        Lighting.Brightness = 0.5
+        Lighting.Outlines = false
+        Lighting.ShadowSoftness = 0
+        Lighting.Ambient = Color3.fromRGB(128, 128, 128)
+    end)
+end
+
+function ApplyFPSLimit()
+    pcall(function()
+        setfpscap(30)
+    end)
+end
+
+function ApplySky()
+    pcall(function()
+        local sky = Lighting:FindFirstChild("Sky")
+        if sky then
+            sky:Destroy()
+        end
+    end)
+end
+
+function ApplyAtmosphere()
+    pcall(function()
+        local atmos = Lighting:FindFirstChild("Atmosphere")
+        if atmos then
+            atmos:Destroy()
+        end
+    end)
+end
+
+function ApplyAllOptimizations()
+    ApplyTextures()
+    ApplyShadows()
+    ApplyParticles()
+    ApplyDecals()
+    ApplyWater()
+    ApplyEffects()
+    ApplyRenderDistance()
+    ApplyFPSLimit()
+    ApplySky()
+    ApplyAtmosphere()
+end
+
+function ClearGarbage()
+    pcall(function()
+        collectgarbage()
+        RunService:Set3dRenderingEnabled(true)
+    end)
+end
+
+function AutoOptimize()
+    pcall(function()
+        if game:GetService("SoundService") then
+            game:GetService("SoundService").RespectFilteringEnabled = false
+            for _, sound in pairs(Workspace:GetDescendants()) do
+                if sound:IsA("Sound") or sound:IsA("SoundGroup") then
+                    sound:Stop()
+                    sound:Destroy()
+                end
+            end
+        end
+        
+        for _, obj in pairs(Workspace:GetDescendants()) do
+            if obj:IsA("Animation") or obj:IsA("Animator") then
+                obj:Destroy()
+            end
+        end
+        
+        spawn(function()
+            while true do
+                task.wait(10)
+                ClearGarbage()
+            end
+        end)
+    end)
+end
+
+task.wait(1)
+ApplyAllOptimizations()
+AutoOptimize()
+
+print("[Optimizer] MEGA OPTIMIZER RUNNING!")
